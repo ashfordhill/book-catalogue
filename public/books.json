@@ -2,14 +2,13 @@
   {
     "title": "Think Again",
     "author": "Adam Grant",
-    "coverUrl": "",
+    "coverUrl": "/covers/gator/think-again.png",
     "tags": [
       "mental",
       "psychology",
       "strategy"
     ],
-    "comments": [
-    ],
+    "comments": [],
     "quotes": [
       "Questioning ourselves makes the world more unpredictable. It requires us to admit that the facts may have changed, that what was once right may now be wrong. Reconsidering something we believe deeply can threaten our identities, making it feel as if we're losing a part of ourselves."
     ],
@@ -18,7 +17,7 @@
   {
     "title": "Turns Out They Were Right All Along",
     "author": "Trace Gallagher",
-    "coverUrl": "",
+    "coverUrl": "/covers/gator/turns-out-they-were-right-all-along.png",
     "tags": [
       "biographical",
       "reflection",
@@ -33,7 +32,7 @@
   {
     "title": "Buddha in a Teacup",
     "author": "Todd Walton",
-    "coverUrl": "",
+    "coverUrl": "/covers/gator/buddha-in-a-teacup.png",
     "tags": [
       "buddhism",
       "spiritual",
