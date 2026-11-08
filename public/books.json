@@ -1,5 +1,21 @@
-[  
-    {
+[
+  {
+    "title": "Think Again",
+    "author": "Adam Grant",
+    "coverUrl": "",
+    "tags": [
+      "mental",
+      "psychology",
+      "strategy"
+    ],
+    "comments": [
+    ],
+    "quotes": [
+      "Questioning ourselves makes the world more unpredictable. It requires us to admit that the facts may have changed, that what was once right may now be wrong. Reconsidering something we believe deeply can threaten our identities, making it feel as if we're losing a part of ourselves."
+    ],
+    "readingNow": true
+  },
+  {
     "title": "Turns Out They Were Right All Along",
     "author": "Trace Gallagher",
     "coverUrl": "",
@@ -46,7 +62,7 @@
       "'We have a note in your record that you lost your father. There's angst there. Frustration. Unresolved grief. Tell me about that.' Without really thinking about the 'right' way to present myself to this authority figured, I told him about how hard it had been to finally confront the bitterness I felt about growing up without a biological father. I told him about the many times that bitterness had led me to sabotage my own achievements, and how I was also beginning to understand that many of my strengths - my resilience, my courage, my independence, my tenacity - could be traced back to the pain of having a stepfather who openly resented my existence.",
       "Instagram is all about trying to look prettier, happier, or more put together than we are. Facebook is all about trying to sound smarter and more interesting. LinkedIn is all about trying to seem more successful. Pretending is exhausting. It's depressing. And as I discovered with my phony clarinetist, its doomed to fail. In the everyday world, getting unmasked is unlikely to get you killed. But it will alienate those around you, and it won't be sustainable over time."
     ],
-    "readingNow": true
+    "readingNow": false
   },
   {
     "title": "Ender's Game",
