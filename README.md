@@ -7,7 +7,6 @@ With AI-generated covers! Cover themes can be swapped for [all books easily](pub
 ![](book-cover-generation.png)
 
 
-
 ## Latest Snapshot
 
 <div align="center" style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;">
