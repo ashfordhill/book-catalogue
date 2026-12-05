@@ -1,8 +1,8 @@
 [
-    {
+  {
     "title": "Go the F*ck to Sleep",
     "author": "Adam Mansbach",
-    "coverUrl": "",
+    "coverUrl": "/covers/gator/go-the-f-ck-to-sleep.png",
     "tags": [
       "humor"
     ],
@@ -10,10 +10,10 @@
     "quotes": [],
     "readingNow": false
   },
-    {
+  {
     "title": "Lotus Leadership",
     "author": "Kamini Ramani",
-    "coverUrl": "",
+    "coverUrl": "/covers/gator/lotus-leadership.png",
     "tags": [
       "leadership",
       "wisdom",
