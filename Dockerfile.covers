@@ -2,7 +2,7 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-RUN apk add --no-cache cairo-dev pango-dev giflib-dev jpeg-dev pixman-dev freetype-dev build-base font-dejavu
+RUN apk add --no-cache cairo-dev pango-dev giflib-dev jpeg-dev pixman-dev freetype-dev build-base
 
 COPY package*.json ./
 RUN npm ci --omit=dev

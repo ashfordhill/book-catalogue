@@ -1,13 +1,12 @@
 {
   "_comment_imageGeneration": "Cloudflare Workers AI model and final cover dimensions.",
-  "_comment_coverStyle": "hybrid: API background art only, then programmatic frame + title/author. backgroundStyleString = prompt for background art (no text).",
+  "_comment_coverStyle": "backgroundStyleString describes the artwork. Titles and authors are supplied by the site from books.json.",
   "imageGeneration": {
     "model": "@cf/black-forest-labs/flux-1-schnell",
     "size": "1024x1536"
   },
   "coverStyle": {
-    "hybrid": true,
     "folderName": "gator",
-    "backgroundStyleString": "Cozy and calm warmth abstract art with fireflies and meditative glow, perfect for a book catalogue. No text or typography. Put a very tiny cute crocodile icon somewhere on it."
+    "backgroundStyleString": "Cozy, calm and meditative retro digital illustration with crisp geometric facets, graphic arcs, layered pixel mosaics and subtle print grain. Set luminous golden amber and burnt orange against deep midnight navy and near-black, with restrained electric-blue accents. Use a clear central silhouette and tiny pin-sharp golden firefly lights. Hide one very small lime-green crocodile near the bottom. No soft focus, blurred bokeh or large out-of-focus light blobs."
   }
 }

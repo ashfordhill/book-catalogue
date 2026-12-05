@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createCanvas, loadImage, registerFont } from 'canvas';
+import { createCanvas, loadImage } from 'canvas';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,9 +21,6 @@ function parseSize(sizeStr) {
 }
 
 const { width: COVER_WIDTH, height: COVER_HEIGHT } = parseSize(size);
-const BORDER_RADIUS = 32;
-const BORDER_WIDTH = 16;
-const PADDING = 48;
 
 function sanitizeFilename(str) {
   return str.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
@@ -80,123 +77,34 @@ async function requestBackgroundArt(prompt) {
   return Buffer.from(image, 'base64');
 }
 
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-}
-
-function wrapText(ctx, text, maxWidth) {
-  const words = text.split(' ');
-  const lines = [];
-  let current = '';
-
-  for (const word of words) {
-    const test = current ? `${current} ${word}` : word;
-    const m = ctx.measureText(test);
-    if (m.width > maxWidth && current) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = test;
-    }
-  }
-  if (current) lines.push(current);
-  return lines;
-}
-
-function getCoverFont() {
-  const fontDir = path.join(__dirname, 'fonts');
-  const fontPath = path.join(fontDir, 'SpaceMono-Bold.ttf');
-  if (fs.existsSync(fontPath)) {
-    try {
-      registerFont(fontPath, { family: 'Space Mono' });
-      return 'bold 56px "Space Mono"';
-    } catch (e) {
-      console.warn('Could not register font, using fallback:', e.message);
-    }
-  }
-  return 'bold 56px sans-serif';
-}
-
 async function generateBackgroundArt(book, index, total) {
   const { backgroundStyleString } = config.coverStyle;
-  const prompt = `Abstract background art only for a book cover. NO text, NO words, NO letters, NO typography.
+  const prompt = `A vertical, edge-to-edge illustration for a book catalogue.
 
-Style: ${backgroundStyleString}
+Art direction: ${backgroundStyleString}
 
-Theme: This book is "${book.title}" by ${book.author}. The image should suggest the book's subject through atmosphere, shapes, and color only—no written text.
+Subject cue: ${book.title}. Interpret the subject with visual symbols, atmosphere, shapes, and color.
 
-Requirements:
-- Flat 2D graphic style, face-on. No 3D, no mockups.
-- Richer colors and geometric or digital textures that would sit behind title text.
-- Must be suitable for a dark-themed, cyberpunk-style catalogue.`;
+Draw a flat, face-on illustration that fills the full canvas. Use artwork only. No text, title, author name, letters, numbers, labels, logos, signatures, or watermarks. No border, frame, or book mockup.`;
 
   console.log(`\n[${index + 1}/${total}] Generating background art: ${book.title}...`);
 
   return requestBackgroundArt(prompt);
 }
 
-async function compositeCover(book, backgroundArt) {
+async function saveCover(book, backgroundArt) {
   const canvas = createCanvas(COVER_WIDTH, COVER_HEIGHT);
   const ctx = canvas.getContext('2d');
+  const image = await loadImage(backgroundArt);
+  const scale = Math.max(COVER_WIDTH / image.width, COVER_HEIGHT / image.height);
+  const width = image.width * scale;
+  const height = image.height * scale;
 
-  const img = await loadImage(backgroundArt);
-  const x = 0, y = 0, w = COVER_WIDTH, h = COVER_HEIGHT;
+  ctx.drawImage(image, (COVER_WIDTH - width) / 2, (COVER_HEIGHT - height) / 2, width, height);
 
-  ctx.save();
-  roundRect(ctx, x, y, w, h, BORDER_RADIUS);
-  ctx.clip();
-  const scale = Math.max(w / img.width, h / img.height);
-  const imageWidth = img.width * scale;
-  const imageHeight = img.height * scale;
-  ctx.drawImage(img, (w - imageWidth) / 2, (h - imageHeight) / 2, imageWidth, imageHeight);
-  ctx.restore();
-
-  ctx.strokeStyle = '#000000';
-  ctx.lineWidth = BORDER_WIDTH;
-  roundRect(ctx, x, y, w, h, BORDER_RADIUS);
-  ctx.stroke();
-
-  const titleFont = getCoverFont();
-  const authorFont = 'bold 28px sans-serif';
-  ctx.fillStyle = '#ffffff';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-
-  const maxTextWidth = w - 2 * PADDING;
-  ctx.font = titleFont;
-  const titleLines = wrapText(ctx, book.title, maxTextWidth);
-  const titleLineHeight = 68;
-  const titleBlockHeight = titleLines.length * titleLineHeight;
-  let titleY = h / 2 - titleBlockHeight / 2 - 20;
-
-  for (const line of titleLines) {
-    ctx.fillText(line, w / 2, titleY + titleLineHeight / 2);
-    titleY += titleLineHeight;
-  }
-
-  ctx.font = authorFont;
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  ctx.fillText(book.author, w / 2, titleY + 20 + 18);
-  ctx.fillStyle = '#ffffff';
-
-  const filename = `${book.slug}.png`;
   const coversDir = path.join(__dirname, '..', 'public', 'covers', config.coverStyle.folderName);
-  const filepath = path.join(coversDir, filename);
   fs.mkdirSync(coversDir, { recursive: true });
-  const buf = canvas.toBuffer('image/png');
-  fs.writeFileSync(filepath, buf);
-
-  return filepath;
+  fs.writeFileSync(path.join(coversDir, `${book.slug}.png`), canvas.toBuffer('image/png'));
 }
 
 async function generateCover(book, index, total) {
@@ -204,10 +112,10 @@ async function generateCover(book, index, total) {
 
   try {
     const backgroundArt = await generateBackgroundArt(book, index, total);
-    await compositeCover(book, backgroundArt);
+    await saveCover(book, backgroundArt);
 
     const filename = `${book.slug}.png`;
-    console.log(`✓ Composite: ${folderName}/${filename}`);
+    console.log(`✓ Saved cover: ${folderName}/${filename}`);
 
     return {
       title: book.title,
@@ -232,7 +140,7 @@ async function main() {
     throw new Error('Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN to generate covers.');
   }
 
-  console.log('Starting book cover generation (hybrid: background art + programmatic frame & text)...');
+  console.log('Generating artwork-only book covers...');
   console.log(`Found ${books.length} book(s) needing covers:`);
   books.forEach(book => {
     console.log(`  - ${book.slug}: "${book.title}" by ${book.author}`);
