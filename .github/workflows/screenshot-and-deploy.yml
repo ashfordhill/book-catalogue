@@ -60,7 +60,7 @@ jobs:
           gif_name: 'timeline.gif'
           frame_duration: '2'
           scale_width: '1024'
-          auto_screenshots: 'false'
+          auto_screenshots: 'true'
       
       - name: Commit screenshots if changed
         env:
