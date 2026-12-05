@@ -1,4 +1,28 @@
 [
+    {
+    "title": "Go the F*ck to Sleep",
+    "author": "Adam Mansbach",
+    "coverUrl": "",
+    "tags": [
+      "humor"
+    ],
+    "comments": [],
+    "quotes": [],
+    "readingNow": false
+  },
+    {
+    "title": "Lotus Leadership",
+    "author": "Kamini Ramani",
+    "coverUrl": "",
+    "tags": [
+      "leadership",
+      "wisdom",
+      "Indian"
+    ],
+    "comments": [],
+    "quotes": [],
+    "readingNow": true
+  },
   {
     "title": "Dad Brain: The New Science of Fatherhood and How it Shapes Men's Lives",
     "author": "Darby Saxbe",
@@ -40,7 +64,7 @@
       "Thoughtful, optimistic and humble."
     ],
     "quotes": [],
-    "readingNow": true
+    "readingNow": false
   },
   {
     "title": "Buddha in a Teacup",
