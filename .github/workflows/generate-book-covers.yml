@@ -28,9 +28,6 @@ jobs:
         with:
           node-version: '20'
       
-      - name: Install dependencies
-        run: npm install openai
-      
       - name: Build Docker image
         run: |
           docker build -f Dockerfile.covers -t book-cover-generator .
@@ -38,7 +35,8 @@ jobs:
       - name: Generate book covers
         id: generate
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           mkdir -p public/covers
           
@@ -46,7 +44,7 @@ jobs:
             -v ${{ github.workspace }}/public/covers:/app/public/covers \
             -v ${{ github.workspace }}/public/books.json:/app/public/books.json \
             -v ${{ github.workspace }}/public/config.json:/app/public/config.json \
-            -e OPENAI_API_KEY="${OPENAI_API_KEY}" \
+            -e CLOUDFLARE_ACCOUNT_ID -e CLOUDFLARE_API_TOKEN \
             book-cover-generator
       
       - name: Update books.json with generated cover paths
@@ -77,31 +75,3 @@ jobs:
 
           git commit -m "chore: add generated book covers [no ci]"
           git push
-      
-      - name: Summary
-        continue-on-error: true
-        run: |
-          echo "### Book Cover Generation Complete! 🎨" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Successfully generated covers and updated \`books.json\`" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Check the commit for generated cover files." >> $GITHUB_STEP_SUMMARY
-      
-      - name: No books need covers
-        run: |
-          echo "### All Books Have Covers ✅" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "No books with empty \`coverUrl\` found in books.json." >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "To generate covers for a new book, add it to \`public/books.json\` with an empty \`coverUrl\` field:" >> $GITHUB_STEP_SUMMARY
-          echo "\`\`\`json" >> $GITHUB_STEP_SUMMARY
-          echo "{" >> $GITHUB_STEP_SUMMARY
-          echo '  "title": "Your Book",' >> $GITHUB_STEP_SUMMARY
-          echo '  "author": "Author Name",' >> $GITHUB_STEP_SUMMARY
-          echo '  "coverUrl": "",' >> $GITHUB_STEP_SUMMARY
-          echo '  "synopsis": "...",' >> $GITHUB_STEP_SUMMARY
-          echo '  "tags": [],' >> $GITHUB_STEP_SUMMARY
-          echo '  "quotes": [],' >> $GITHUB_STEP_SUMMARY
-          echo '  "reviewFile": ""' >> $GITHUB_STEP_SUMMARY
-          echo "}" >> $GITHUB_STEP_SUMMARY
-          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY

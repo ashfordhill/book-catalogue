@@ -23,9 +23,13 @@ With AI-generated covers! Cover themes can be swapped for [all books easily](pub
 
 `public/books.json` is the source of truth for the book contents on the site.
 
-Any new books without covers will use DALL-E to generate a new cover that goes along with the current theme. 
+The **Generate Book Covers** workflow uses FLUX.1 Schnell on Cloudflare Workers AI to generate background art for books with an empty `coverUrl`. The script adds the title, author, and frame locally. The current theme and final cover dimensions are set in `public/config.json`.
 
-The current theme is decided via `coverStyle` in `public/config.json` in order to have the generated art have a bit of uniformity.
+1. In [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/get-started/rest-api/), choose **Use REST API**, create a Workers AI API token, and copy the account ID.
+2. In GitHub, go to **Settings → Secrets and variables → Actions** and add repository secrets named `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+3. Push the changes to `main` or run **Generate Book Covers** from the **Actions** tab after the updated workflow is on `main`.
+
+Workers AI includes a [daily free quota](https://developers.cloudflare.com/workers-ai/platform/pricing/). On the Workers Free plan, requests fail once the quota is used up.
 
 ## TODO
 

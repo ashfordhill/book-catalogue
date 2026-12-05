@@ -1,9 +1,8 @@
 {
-  "_comment_dalleParams": "OpenAI Images API parameters. Use gpt-image-1.5 (style is prompt-only; dall-e-3 accepts style/standard quality if still available on your account).",
+  "_comment_imageGeneration": "Cloudflare Workers AI model and final cover dimensions.",
   "_comment_coverStyle": "hybrid: API background art only, then programmatic frame + title/author. backgroundStyleString = prompt for background art (no text).",
-  "dalleParams": {
-    "model": "gpt-image-1.5",
-    "quality": "medium",
+  "imageGeneration": {
+    "model": "@cf/black-forest-labs/flux-1-schnell",
     "size": "1024x1536"
   },
   "coverStyle": {

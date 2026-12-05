@@ -2,10 +2,10 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-RUN apk add --no-cache cairo-dev pango-dev giflib-dev jpeg-dev pixman-dev freetype-dev build-base
+RUN apk add --no-cache cairo-dev pango-dev giflib-dev jpeg-dev pixman-dev freetype-dev build-base font-dejavu
 
 COPY package*.json ./
-RUN npm ci --only=production && npm install openai
+RUN npm ci --omit=dev
 
 COPY scripts/ ./scripts/
 COPY public/books.json ./public/books.json

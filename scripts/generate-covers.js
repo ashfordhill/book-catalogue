@@ -1,7 +1,5 @@
-import OpenAI from 'openai';
 import fs from 'fs';
 import path from 'path';
-import https from 'https';
 import { fileURLToPath } from 'url';
 import { createCanvas, loadImage, registerFont } from 'canvas';
 
@@ -11,17 +9,8 @@ const __dirname = path.dirname(__filename);
 const configPath = path.join(__dirname, '..', 'public', 'config.json');
 const config = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
 
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-
-if (!OPENAI_API_KEY) {
-  console.error('Error: OPENAI_API_KEY environment variable is not set');
-  console.log('Usage: OPENAI_API_KEY=your-key-here node scripts/generate-covers.js');
-  process.exit(1);
-}
-
-const openai = new OpenAI({
-  apiKey: OPENAI_API_KEY
-});
+const { CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN } = process.env;
+const { model, size } = config.imageGeneration;
 
 function parseSize(sizeStr) {
   const [width, height] = sizeStr.split('x').map(Number);
@@ -31,7 +20,7 @@ function parseSize(sizeStr) {
   return { width, height };
 }
 
-const { width: COVER_WIDTH, height: COVER_HEIGHT } = parseSize(config.dalleParams.size);
+const { width: COVER_WIDTH, height: COVER_HEIGHT } = parseSize(size);
 const BORDER_RADIUS = 32;
 const BORDER_WIDTH = 16;
 const PADDING = 48;
@@ -64,60 +53,31 @@ function getBooksNeedingCovers() {
 
 const books = getBooksNeedingCovers();
 
-async function downloadImage(url, filepath) {
-  return new Promise((resolve, reject) => {
-    https.get(url, (response) => {
-      if (response.statusCode !== 200) {
-        reject(new Error(`Failed to download image: ${response.statusCode}`));
-        return;
-      }
-
-      const fileStream = fs.createWriteStream(filepath);
-      response.pipe(fileStream);
-
-      fileStream.on('finish', () => {
-        fileStream.close();
-        resolve();
-      });
-
-      fileStream.on('error', reject);
-    }).on('error', reject);
+async function requestBackgroundArt(prompt) {
+  const accountId = encodeURIComponent(CLOUDFLARE_ACCOUNT_ID.trim());
+  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${CLOUDFLARE_API_TOKEN.trim()}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ prompt }),
+    signal: AbortSignal.timeout(120_000),
   });
-}
 
-function mapQuality(model, quality) {
-  if (model === 'dall-e-3') return quality;
-  const legacy = { standard: 'medium', hd: 'high' };
-  return legacy[quality] ?? quality;
-}
-
-function buildImageGenerateParams(prompt) {
-  const { model = 'gpt-image-1.5', quality, size, style } = config.dalleParams;
-  const params = {
-    model,
-    prompt,
-    n: 1,
-    size,
-    quality: mapQuality(model, quality),
-  };
-
-  if (model === 'dall-e-3') {
-    params.style = style;
-    params.response_format = 'url';
+  const data = await response.json().catch(() => null);
+  if (!response.ok || data?.success === false) {
+    const message = data?.errors?.[0]?.message ?? response.statusText;
+    throw new Error(`Cloudflare Workers AI returned HTTP ${response.status}: ${message}`);
   }
 
-  return params;
-}
-
-async function saveImageFromResponse(response, filepath) {
-  const image = response.data[0];
-  if (image.b64_json) {
-    fs.writeFileSync(filepath, Buffer.from(image.b64_json, 'base64'));
-  } else if (image.url) {
-    await downloadImage(image.url, filepath);
-  } else {
-    throw new Error('API response contained no image data');
+  const image = data?.result?.image;
+  if (typeof image !== 'string' || !image) {
+    throw new Error('Cloudflare Workers AI returned no image data');
   }
+
+  return Buffer.from(image, 'base64');
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -168,13 +128,7 @@ function getCoverFont() {
 }
 
 async function generateBackgroundArt(book, index, total) {
-  const { backgroundStyleString, folderName } = config.coverStyle;
-  const { model = 'gpt-image-1.5', style } = config.dalleParams;
-
-  const styleHint = model !== 'dall-e-3' && style
-    ? `\n- Image tone: ${style === 'natural' ? 'natural, less hyper-real' : 'vivid and dramatic'}.`
-    : '';
-
+  const { backgroundStyleString } = config.coverStyle;
   const prompt = `Abstract background art only for a book cover. NO text, NO words, NO letters, NO typography.
 
 Style: ${backgroundStyleString}
@@ -184,30 +138,27 @@ Theme: This book is "${book.title}" by ${book.author}. The image should suggest 
 Requirements:
 - Flat 2D graphic style, face-on. No 3D, no mockups.
 - Richer colors and geometric or digital textures that would sit behind title text.
-- Must be suitable for a dark-themed, cyberpunk-style catalogue.${styleHint}`;
+- Must be suitable for a dark-themed, cyberpunk-style catalogue.`;
 
   console.log(`\n[${index + 1}/${total}] Generating background art: ${book.title}...`);
 
-  const response = await openai.images.generate(buildImageGenerateParams(prompt));
-
-  const coversDir = path.join(__dirname, '..', 'public', 'covers', folderName);
-  fs.mkdirSync(coversDir, { recursive: true });
-  const rawPath = path.join(coversDir, `_raw_${book.slug}.png`);
-  await saveImageFromResponse(response, rawPath);
-  return rawPath;
+  return requestBackgroundArt(prompt);
 }
 
-async function compositeCover(book, rawArtPath) {
+async function compositeCover(book, backgroundArt) {
   const canvas = createCanvas(COVER_WIDTH, COVER_HEIGHT);
   const ctx = canvas.getContext('2d');
 
-  const img = await loadImage(rawArtPath);
+  const img = await loadImage(backgroundArt);
   const x = 0, y = 0, w = COVER_WIDTH, h = COVER_HEIGHT;
 
   ctx.save();
   roundRect(ctx, x, y, w, h, BORDER_RADIUS);
   ctx.clip();
-  ctx.drawImage(img, 0, 0, img.width, img.height, 0, 0, w, h);
+  const scale = Math.max(w / img.width, h / img.height);
+  const imageWidth = img.width * scale;
+  const imageHeight = img.height * scale;
+  ctx.drawImage(img, (w - imageWidth) / 2, (h - imageHeight) / 2, imageWidth, imageHeight);
   ctx.restore();
 
   ctx.strokeStyle = '#000000';
@@ -241,12 +192,9 @@ async function compositeCover(book, rawArtPath) {
   const filename = `${book.slug}.png`;
   const coversDir = path.join(__dirname, '..', 'public', 'covers', config.coverStyle.folderName);
   const filepath = path.join(coversDir, filename);
+  fs.mkdirSync(coversDir, { recursive: true });
   const buf = canvas.toBuffer('image/png');
   fs.writeFileSync(filepath, buf);
-
-  if (rawArtPath && fs.existsSync(rawArtPath)) {
-    try { fs.unlinkSync(rawArtPath); } catch (_) {}
-  }
 
   return filepath;
 }
@@ -255,8 +203,8 @@ async function generateCover(book, index, total) {
   const { folderName } = config.coverStyle;
 
   try {
-    const rawPath = await generateBackgroundArt(book, index, total);
-    await compositeCover(book, rawPath);
+    const backgroundArt = await generateBackgroundArt(book, index, total);
+    await compositeCover(book, backgroundArt);
 
     const filename = `${book.slug}.png`;
     console.log(`✓ Composite: ${folderName}/${filename}`);
@@ -277,17 +225,20 @@ async function main() {
   if (books.length === 0) {
     console.log('No books need covers generated.');
     console.log('All books in books.json already have coverUrl values.');
-    process.exit(0);
+    return;
   }
 
-  const useHybrid = config.coverStyle.hybrid !== false;
+  if (!CLOUDFLARE_ACCOUNT_ID?.trim() || !CLOUDFLARE_API_TOKEN?.trim()) {
+    throw new Error('Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN to generate covers.');
+  }
+
   console.log('Starting book cover generation (hybrid: background art + programmatic frame & text)...');
   console.log(`Found ${books.length} book(s) needing covers:`);
   books.forEach(book => {
     console.log(`  - ${book.slug}: "${book.title}" by ${book.author}`);
   });
   console.log(`\nSave folder: ${config.coverStyle.folderName}`);
-  console.log(`Model: ${config.dalleParams.model ?? 'gpt-image-1.5'}, size: ${config.dalleParams.size}\n`);
+  console.log(`Model: ${model}, cover size: ${size}\n`);
 
   const results = [];
 
@@ -304,7 +255,9 @@ async function main() {
   console.log('\n=== GENERATION COMPLETE ===');
   console.log(`Successfully generated: ${results.length}/${books.length} covers`);
 
-  if (results.length > 0) {
+  if (results.length === 0) {
+    process.exitCode = 1;
+  } else {
     console.log('\nGenerated covers:');
     results.forEach(r => {
       console.log(`  - ${r.title}: ${r.path}`);
@@ -312,4 +265,7 @@ async function main() {
   }
 }
 
-main().catch(console.error);
+main().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
