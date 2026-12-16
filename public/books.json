@@ -1,11 +1,27 @@
 [
-    {
+  {
+    "title": "The Reverse Centaur's Guide to Life After AI",
+    "author": "Cory Doctorow",
+    "coverUrl": "",
+    "tags": [
+      "AI",
+      "technology",
+      "economics"
+    ],
+    "comments": [],
+    "quotes": [
+      "The problem, of course, is the curse of Goodhart's Law: When management converts the metric (\"how many users are interacting with the hot new technology?\") to a target (\"you will get paid based on how many users interact with the hot new technology\"), then it stops being a useful metric. That's because employees cheat. Tell a product team that they can double their salary by making a given number go up, and they'll find lots of ways to make that number rise that are far easier and more reliable than getting a bunch of users to try out a product or a feature.",
+      "The simple gimmicks used with Google+ and Facebook's pivot to video eventually wore thin as market analysts wised up to them, so tech upped its game. Have you ever noticed that when you load a video using any of the major streaming apps (Disney+, Netflix, HBO Max, etc.) you suddenly have to handle your phone like a photonegative, touching only the bezel at the edge of the device? Just brushing any part of the screen instantly switches you to an unrelated video, while getting back to the video you were watching takes an agonizing eternity. This isn't an accident; it's just a KPI rearing its ugly head."
+    ],
+    "readingNow": true
+  },
+  {
     "title": "How Brands Grow: What Marketers Don't Know",
     "author": "Byron Sharp",
     "coverUrl": "",
     "tags": [
       "marketing",
-      "consumer behavior",
+      "consumer behavior"
     ],
     "comments": [],
     "quotes": [],
@@ -46,7 +62,7 @@
     ],
     "comments": [],
     "quotes": [],
-    "readingNow": true
+    "readingNow": false
   },
   {
     "title": "Think Again",
@@ -61,7 +77,7 @@
     "quotes": [
       "Questioning ourselves makes the world more unpredictable. It requires us to admit that the facts may have changed, that what was once right may now be wrong. Reconsidering something we believe deeply can threaten our identities, making it feel as if we're losing a part of ourselves."
     ],
-    "readingNow": true
+    "readingNow": false
   },
   {
     "title": "Turns Out They Were Right All Along",
@@ -75,7 +91,9 @@
     "comments": [
       "Thoughtful, optimistic and humble."
     ],
-    "quotes": [],
+    "quotes": [
+      "To this day, I tell people that I am better at selling real estate than selling news. Real estate has also taught Tracy and me that following the crowd is seldom the way to go. Doing as others do can certainly make you fit in. But if the goal is to stand out, you need to take your own chances and chart your own path."
+    ],
     "readingNow": false
   },
   {
