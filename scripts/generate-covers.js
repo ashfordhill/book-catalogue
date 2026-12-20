@@ -50,23 +50,36 @@ function getBooksNeedingCovers() {
 
 const books = getBooksNeedingCovers();
 
-async function requestBackgroundArt(prompt) {
+const MAX_ATTEMPTS = 3;
+const RETRY_DELAY_MS = 5000;
+
+async function requestBackgroundArtOnce(prompt) {
   const accountId = encodeURIComponent(CLOUDFLARE_ACCOUNT_ID.trim());
   const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${CLOUDFLARE_API_TOKEN.trim()}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ prompt }),
-    signal: AbortSignal.timeout(120_000),
-  });
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${CLOUDFLARE_API_TOKEN.trim()}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ prompt }),
+      signal: AbortSignal.timeout(120_000),
+    });
+  } catch (error) {
+    // Network failures and timeouts can clear up on their own.
+    error.retryable = true;
+    throw error;
+  }
 
   const data = await response.json().catch(() => null);
   if (!response.ok || data?.success === false) {
     const message = data?.errors?.[0]?.message ?? response.statusText;
-    throw new Error(`Cloudflare Workers AI returned HTTP ${response.status}: ${message}`);
+    const error = new Error(`Cloudflare Workers AI returned HTTP ${response.status}: ${message}`);
+    // Rate limits and server errors are transient. Other 4xx errors (bad token, bad request) are not.
+    error.retryable = response.status === 429 || response.status >= 500;
+    throw error;
   }
 
   const image = data?.result?.image;
@@ -75,6 +88,21 @@ async function requestBackgroundArt(prompt) {
   }
 
   return Buffer.from(image, 'base64');
+}
+
+async function requestBackgroundArt(prompt) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await requestBackgroundArtOnce(prompt);
+    } catch (error) {
+      if (!error.retryable || attempt === MAX_ATTEMPTS) throw error;
+
+      const delay = RETRY_DELAY_MS * attempt;
+      console.warn(`  Attempt ${attempt}/${MAX_ATTEMPTS} failed: ${error.message}`);
+      console.warn(`  Retrying in ${delay / 1000} seconds...`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
 }
 
 async function generateBackgroundArt(book, index, total) {
