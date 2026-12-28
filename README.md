@@ -1,5 +1,15 @@
 # Book Catalogue
 
+![](.docs/book-haul.JPEG)
+
+- 50% off hardcovers at Barnes & Noble. Oak Park just got a location of their own this year, which was nice considering we lost one of their local bookstores last year.
+  - B&N apparently has this sale every year for the 2 days after Christmas (news to me!). This seems like interesting timing. I asked AI why and it's cause:
+    - People get gift cards on Christmas
+    - The in-person store requirement leads to people buying more other items (paperbacks, merch)
+    - Clears inventory for Jan/Feb releases; shops will stock higher volume for holiday shopping season.
+- Got mostly books I'm not gonna crack open and read front to back. Sometimes I hoard. I'm just preparing to have my own library room in my dream house someday, ok?! 
+- Dungeon Crawler Carl books were great ($30 * 1/2) compared to Amazon prices so decided to just buy the rest. I tried to Kindle this series and I just can't do ebooks (nor audiobooks. can barely listen as it is).
+
 ## Hosted on <https://books.ashhill.dev>
 
 With AI-generated covers! Cover themes can be swapped for [all books easily](public/config.json).
