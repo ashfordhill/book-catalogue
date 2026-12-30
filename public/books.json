@@ -1,5 +1,43 @@
 [
   {
+    "title": "Uzumaki",
+    "author": "Junji Ito",
+    "coverUrl": "",
+    "tags": [
+      "fiction",
+      "manga",
+      "horror"
+    ],
+    "comments": ["Re-read of one of my favorites of horror master Junji Ito with a buddy."],
+    "quotes": [],
+    "readingNow": true
+  },
+  {
+    "title": "What Moves the Dead",
+    "author": "T. Kingfisher",
+    "coverUrl": "",
+    "tags": [
+      "fiction",
+      "horror"
+    ],
+    "comments": [],
+    "quotes": [],
+    "readingNow": true
+  },  
+  {
+    "title": "Fahrenheit 451",
+    "author": "Ray Bradbury",
+    "coverUrl": "",
+    "tags": [
+      "book-loving",
+      "dystopian",
+      "fiction"
+    ],
+    "comments": [],
+    "quotes": [],
+    "readingNow": true
+  },  
+  {
     "title": "The Ethical Slut",
     "author": "Dossie Easton and Janet Hardy",
     "coverUrl": "/covers/gator/the-ethical-slut.png",
@@ -21,12 +59,12 @@
       "technology",
       "economics"
     ],
-    "comments": [],
+    "comments": ["Informative, slightly negative leaning. Would have liked more positive aspects of AI and the future peppered along the way."],
     "quotes": [
       "The problem, of course, is the curse of Goodhart's Law: When management converts the metric (\"how many users are interacting with the hot new technology?\") to a target (\"you will get paid based on how many users interact with the hot new technology\"), then it stops being a useful metric. That's because employees cheat. Tell a product team that they can double their salary by making a given number go up, and they'll find lots of ways to make that number rise that are far easier and more reliable than getting a bunch of users to try out a product or a feature.",
       "The simple gimmicks used with Google+ and Facebook's pivot to video eventually wore thin as market analysts wised up to them, so tech upped its game. Have you ever noticed that when you load a video using any of the major streaming apps (Disney+, Netflix, HBO Max, etc.) you suddenly have to handle your phone like a photonegative, touching only the bezel at the edge of the device? Just brushing any part of the screen instantly switches you to an unrelated video, while getting back to the video you were watching takes an agonizing eternity. This isn't an accident; it's just a KPI rearing its ugly head."
     ],
-    "readingNow": true
+    "readingNow": false
   },
   {
     "title": "How Brands Grow: What Marketers Don't Know",
@@ -62,7 +100,7 @@
     ],
     "comments": [],
     "quotes": [],
-    "readingNow": true
+    "readingNow": false
   },
   {
     "title": "Dad Brain: The New Science of Fatherhood and How it Shapes Men's Lives",
